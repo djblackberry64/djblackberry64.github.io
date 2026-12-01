@@ -24,27 +24,25 @@ const next = items[(index + 1) % items.length];
   </article>
   <!-- Mental Note: Like with your Astro Starlight project Components you can have conditional stuff-->
   <!-- Realization: I don't need conditional stuff here because the provided Props definition already filters how I want! -->
-  {
-    entry && (
-      <script
-        src="https://giscus.app/client.js"
-        data-repo="djblackberry64/djblackberry64.github.io"
-        data-repo-id="R_kgDOUJFvVA"
-        data-category="General"
-        data-category-id="DIC_kwDOUJFvVM4DE0yY"
-        data-mapping="pathname"
-        data-strict="0"
-        data-reactions-enabled="1"
-        data-emit-metadata="0"
-        data-input-position="bottom"
-        data-theme="preferred_color_scheme"
-        data-lang="en"
-        data-loading="lazy"
-        crossorigin="anonymous"
-        async
-      />
-    )
-  }
+  {entry && (
+    <script
+      src="https://giscus.app/client.js"
+      data-repo="djblackberry64/djblackberry64.github.io"
+      data-repo-id="R_kgDOUJFvVA"
+      data-category="General"
+      data-category-id="DIC_kwDOUJFvVM4DE0yY"
+      data-mapping="pathname"
+      data-strict="0"
+      data-reactions-enabled="1"
+      data-emit-metadata="0"
+      data-input-position="bottom"
+      data-theme="preferred_color_scheme"
+      data-lang="en"
+      data-loading="lazy"
+      crossorigin="anonymous"
+      async
+    />
+  )}
   <!-- Mental note: Like with the collection filter you can filter based on the collection the theme provides (which you can also extend), remember this for next time so you don't have to get a reminder from AI that you can customize this -->
   <br />
   <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -52,9 +50,7 @@ const next = items[(index + 1) % items.length];
       href={`/${prev.collection}/${prev.slug}`}
       class="group p-4 gap-3 flex items-center border rounded-lg hover:bg-black/5 hover:dark:bg-white/10 border-black/15 dark:border-white/20 blend"
     >
-      <div
-        class="order-2 w-full h-full group-hover:text-black group-hover:dark:text-white blend"
-      >
+      <div class="order-2 w-full h-full group-hover:text-black group-hover:dark:text-white blend">
         <div class="flex flex-wrap gap-2">
           <div class="text-sm uppercase">Prev</div>
         </div>
@@ -90,9 +86,7 @@ const next = items[(index + 1) % items.length];
       href={`/${next.collection}/${next.slug}`}
       class="group p-4 gap-3 flex items-center border rounded-lg hover:bg-black/5 hover:dark:bg-white/10 border-black/15 dark:border-white/20 transition-colors duration-300 ease-in-out"
     >
-      <div
-        class="w-full h-full text-right group-hover:text-black group-hover:dark:text-white blend"
-      >
+      <div class="w-full h-full text-right group-hover:text-black group-hover:dark:text-white blend">
         <div class="text-sm uppercase">Next</div>
         <div class="font-semibold mt-3 text-black dark:text-white">
           {next.data.title}
@@ -125,3 +119,45 @@ const next = items[(index + 1) % items.length];
   </div>
 </div>
 <!--Mental Note: Theme switching for Giscus should be self-implemented, the main page will have the AI-code deleted until you figure this out yourself. Mental breadcrumbs: Sending to giscus, w3schools.com(event listener, querySelector)-->
+<script>
+  // let themeswitcher = document.getElementById("drawer-theme-button"); Isn't necessary because the themeswitcher isn't touched here.
+  function drawerThemeSetting() {
+    if (!document.documentElement) return;
+    let isDark = document.documentElement.classList.contains("dark");
+    let theme = isDark ? "dark" : "light";
+    let message = { setConfig: { theme: theme } };
+    sendMessage(message);
+  }
+  function sendMessage<ISetConfigMessage>(message: ISetConfigMessage) {
+    const iframe = document.querySelector<HTMLIFrameElement>(
+      "iframe.giscus-frame",
+    );
+    if (!iframe || !iframe.contentWindow) {
+      return;
+    } else {
+      iframe.contentWindow.postMessage(
+        { giscus: message },
+        "https://giscus.app/",
+      );
+    }
+  }
+  // (x) => {} is an arrow function definition
+  // you can also write function (x) {} instead
+  // leave out x if you don't provide parameters
+  let observer = new MutationObserver(() => {
+    drawerThemeSetting();
+  });
+  if (document.documentElement) {
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+  }
+  // The string in addEventListener() defines the type of message listened to
+  // Accesses to origin and data as attributes are possible due to using the MessageEvent interface, reference here: https://developer.mozilla.org/en-US/docs/Web/API/MessageEvent/MessageEvent
+  window.addEventListener("message", function (event: MessageEvent) {
+    if (event.origin !== "https://giscus.app") return;
+    if (!(typeof event.data === "object" && event.data.giscus)) return;
+    drawerThemeSetting();
+  });
+</script>
